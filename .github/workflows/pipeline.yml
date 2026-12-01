@@ -213,7 +213,7 @@ jobs:
         with:
           pattern: "*-report"
           path: reports
-      - name: Subir informes (reimport-scan: deduplica contra el test existente)
+      - name: "Subir informes (reimport-scan, deduplica contra el test existente)"
         run: |
           set -u
           upload() {  # $1=tipo de scan en DefectDojo  $2=fichero
