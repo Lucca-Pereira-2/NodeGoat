@@ -216,15 +216,15 @@ jobs:
       - name: "Subir informes (reimport-scan, deduplica contra el test existente)"
         run: |
           set -u
-          upload() {  # $1=tipo de scan en DefectDojo  $2=fichero
+          upload() {  # $1=tipo de scan  $2=fichero  $3=título del test (debe coincidir con el existente)
             if [ ! -f "$2" ]; then echo "::warning::No existe $2, se omite."; return 0; fi
-            code=$(curl -sS -o /tmp/dd.out -w '%{http_code}' -X POST "$DD_URL/api/v2/reimport-scan/"               -H "Authorization: Token $DD_KEY"               -F "scan_type=$1" -F "file=@$2"               -F "product_name=$DD_PRODUCT" -F "engagement_name=$DD_ENGAGEMENT"               -F "test_title=$1 ($(basename "$2"))"               -F "auto_create_context=true" -F "close_old_findings=false"               -F "commit_hash=${{ github.sha }}" -F "branch_tag=${{ github.ref_name }}")
+            code=$(curl -sS -o /tmp/dd.out -w '%{http_code}' -X POST "$DD_URL/api/v2/reimport-scan/"               -H "Authorization: Token $DD_KEY"               -F "scan_type=$1" -F "file=@$2"               -F "product_name=$DD_PRODUCT" -F "engagement_name=$DD_ENGAGEMENT"               -F "test_title=$3"               -F "auto_create_context=true" -F "close_old_findings=false"               -F "commit_hash=${{ github.sha }}" -F "branch_tag=${{ github.ref_name }}")
             echo "$1 <- $2: HTTP $code"
             [ "$code" -lt 300 ] || { cat /tmp/dd.out; echo; return 1; }
           }
           rc=0
-          upload "Semgrep JSON Report" reports/semgrep-report/semgrep-report.json || rc=1
-          upload "Trivy Scan"          reports/trivy-sca-report/trivy-sca-report.json || rc=1
-          upload "Trivy Scan"          reports/trivy-iac-report/trivy-iac-report.json || rc=1
-          upload "ZAP Scan"            reports/zap-report/zap-report.xml || rc=1
+          upload "Semgrep JSON Report" reports/semgrep-report/semgrep-report.json "Semgrep SAST" || rc=1
+          upload "Trivy Scan"          reports/trivy-sca-report/trivy-sca-report.json "Trivy SCA" || rc=1
+          upload "Trivy Scan"          reports/trivy-iac-report/trivy-iac-report.json "Trivy IaC" || rc=1
+          upload "ZAP Scan"            reports/zap-report/zap-report.xml "ZAP DAST" || rc=1
           exit $rc
